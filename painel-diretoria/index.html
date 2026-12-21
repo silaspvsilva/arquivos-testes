@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Comando · Migração Protheus · Fusão Petz + Cobasi</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--bd:#223049;--tx:#e8edf5;--mut:#8b9ab3;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--pri:#38bdf8;--neu:#3b4a66}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+  .wrap{max-width:1360px;margin:0 auto;padding:24px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  h1{margin:0;font-size:26px;letter-spacing:-.01em}
+  .sub{color:var(--mut);font-size:14px;margin-top:4px}
+  .stamp{color:var(--mut);font-size:13px;text-align:right}
+  .grid{display:grid;gap:16px;margin-bottom:16px}
+  .kpis{grid-template-columns:1.4fr repeat(4,1fr)}
+  .two{grid-template-columns:1.25fr 1fr}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;min-width:0}
+  .card h2{margin:0 0 14px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
+  .big{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.03em}
+  .kpi .v{font-size:36px;font-weight:700;line-height:1.1}
+  .kpi .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+  .kpi .d{font-size:13px;color:var(--mut);margin-top:6px}
+  .hero{background:linear-gradient(135deg,#0e2a47,#131c2e 70%);border-color:#1d4468}
+  .hero .big{color:var(--pri)}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#3a2a05;color:var(--warn);border:1px solid #5b4208;margin-top:8px}
+  /* linha do tempo */
+  .tl{position:relative;margin-top:6px}
+  .tl .mes{position:absolute;top:0;font-size:11px;color:var(--mut);transform:translateX(-50%)}
+  .tl .gl{position:absolute;top:18px;bottom:0;width:1px;background:var(--bd)}
+  .bar{position:absolute;height:22px;border-radius:6px;font-size:11px;line-height:22px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#06101f;font-weight:600}
+  .lbl{position:absolute;font-size:12px;color:var(--mut);white-space:nowrap}
+  .mk{position:absolute;top:14px;bottom:0;width:2px}
+  .mk span{position:absolute;top:-16px;font-size:11px;font-weight:700;white-space:nowrap;transform:translateX(-50%)}
+  /* treemap */
+  .tm{position:relative;height:380px;border-radius:10px;overflow:hidden}
+  .tm div{position:absolute;padding:10px 12px;border:2px solid var(--card);border-radius:8px;overflow:hidden;color:#fff}
+  .tm b{display:block;font-size:15px}.tm span{font-size:12px;opacity:.85}
+  .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+  .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  /* prontidão */
+  .crit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .c{display:flex;gap:10px;align-items:center;background:#0f1728;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:13px}
+  .c .s{flex:none;width:14px;height:14px;border-radius:50%}
+  .pend{background:var(--neu)}.okk{background:var(--ok)}.risco{background:var(--warn)}.nok{background:var(--bad)}
+  .prog{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:4px 0 14px}
+  .prog div{height:100%;background:var(--ok)}
+  /* pedidos */
+  ol{margin:0;padding:0;list-style:none;counter-reset:p}
+  li{counter-increment:p;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px;line-height:1.4}
+  li:last-child{border:0}
+  li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#1a1200;font-weight:700;display:grid;place-items:center;font-size:13px}
+  li small{display:block;color:var(--mut);font-size:12px}
+  footer{color:var(--mut);font-size:12px;margin-top:8px}
+  @media(max-width:1000px){.kpis,.two{grid-template-columns:1fr 1fr}.crit{grid-template-columns:1fr}}
+  @media(max-width:640px){.kpis,.two{grid-template-columns:1fr}}
+  @media print{@page{size:A4 landscape;margin:8mm}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Migração Protheus · Fusão Petz + Cobasi</h1><div class="sub">Painel de comando da homologação para a diretoria</div></div>
+    <div class="stamp" id="stamp"></div>
+  </header>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid" style="grid-template-columns:1fr">
+    <div class="card"><h2>Linha do tempo até o go-live</h2><div id="tl"></div></div>
+  </section>
+
+  <section class="grid two">
+    <div class="card"><h2>Frentes de teste (tamanho = casos, cor = situação)</h2><div class="tm" id="tm"></div>
+      <div class="leg"><span><i style="background:#3b4a66"></i>Não iniciada</span><span><i style="background:#22c55e"></i>≥ 90% de sucesso</span><span><i style="background:#f59e0b"></i>80–89%</span><span><i style="background:#ef4444"></i>&lt; 80% ou bug crítico</span></div>
+    </div>
+    <div class="card"><h2>Prontidão para o Go/No-Go</h2><div id="pront"></div></div>
+  </section>
+
+  <section class="card"><h2>O que precisamos da diretoria</h2>
+    <ol>
+      <li><div><b>Confirmar a data oficial de entrada em produção.</b><small>O deck de testes indica 06/05/2027 e o plano mestre indica 30/06. Toda a contagem depende disso.</small></div></li>
+      <li><div><b>Nomear QA para áreas sem cobertura.</b><small>RH, Dados/Kyubit, Infra corporativa e Telefonia não têm QA nomeado.</small></div></li>
+      <li><div><b>Definir quem atua em Supply dentro da Fusão Protheus.</b><small>A planilha atual não separa as duas frentes.</small></div></li>
+      <li><div><b>Validar o roadmap de datas com a PMO.</b><small>O cronograma de 07/12/2026 a 30/06/2027 é uma proposta.</small></div></li>
+      <li><div><b>Vincular o QA de Pedidos Fusão a uma frente.</b><small>Hoje há 1 QA sem vínculo.</small></div></li>
+    </ol>
+  </section>
+  <footer>Fontes: Casos_de_Teste_Regressivo_Protheus_por_Frente_v4.xlsx · Ecossistema_Testes_QA_Petz_Cobasi_v2.pptx · Pacote_Entregaveis_Homologacao_Protheus_Preenchido_v2.docx</footer>
+</div>
+
+<script>
+/* ============ DADOS (edite aqui) ============ */
+const GOLIVE = "2027-05-06";            // data oficial a confirmar (alternativa no plano mestre: 2027-06-30)
+const GOLIVE_ALT = "2027-06-30";
+const FRENTES = [                       // casos e horas do plano v4; executados/passou/bugCritico: preencher conforme a execução
+  {n:"Financeiro", casos:206, horas:192, exec:0, passou:0, crit:0},
+  {n:"Fiscal",     casos:192, horas:211, exec:0, passou:0, crit:0},
+  {n:"Zanthus/PDV",casos:159, horas:250, exec:0, passou:0, crit:0},
+  {n:"CD",         casos:117, horas:221, exec:0, passou:0, crit:0},
+  {n:"Contábil",   casos:115, horas:173, exec:0, passou:0, crit:0},
+  {n:"Supply",     casos:90,  horas:182, exec:0, passou:0, crit:0},
+  {n:"Digital",    casos:66,  horas:240, exec:0, passou:0, crit:0},
+  {n:"Dados/Saldos",casos:46, horas:250, exec:0, passou:0, crit:0},
+  {n:"Comercial",  casos:40,  horas:144, exec:0, passou:0, crit:0},
+  {n:"RM TOTVS",   casos:34,  horas:288, exec:0, passou:0, crit:0},
+  {n:"Big Bang",   casos:16,  horas:144, exec:0, passou:0, crit:0}
+];
+const CRITERIOS = [                     // status: "pend" | "ok" | "risco" | "nok"
+  {t:"P0 zero (nenhum bloqueante aberto)",s:"pend"},
+  {t:"P1 zero ou workaround aprovado",s:"pend"},
+  {t:"Dados e saldos conciliados",s:"pend"},
+  {t:"Integrações críticas operando",s:"pend"},
+  {t:"Capacity aprovado ou mitigado",s:"pend"},
+  {t:"Cutover ensaiado",s:"pend"},
+  {t:"Rollback validado",s:"pend"},
+  {t:"Aceite formal das áreas",s:"pend"}
+];
+const FASES = [                         // linha do tempo (roadmap do deck v2)
+  {n:"Fundação: inventário, donos, DoD e gates",a:"2026-12-07",b:"2027-01-15",c:"#a78bfa"},
+  {n:"Protheus funcional (11 frentes, 1.081 casos)",a:"2027-01-05",b:"2027-04-20",c:"#38bdf8"},
+  {n:"Protheus performance",a:"2027-01-05",b:"2027-05-06",c:"#60a5fa"},
+  {n:"Janela Digital: automação + manuais",a:"2027-02-15",b:"2027-04-07",c:"#34d399"},
+  {n:"Segurança e compliance",a:"2027-02-15",b:"2027-04-30",c:"#fbbf24"}
+];
+/* ============================================ */
+
+const $=id=>document.getElementById(id), D=s=>new Date(s+"T00:00:00"), DIA=864e5;
+const num=n=>n.toLocaleString("pt-BR"), fmtD=d=>d.toLocaleDateString("pt-BR");
+const hoje=new Date(); hoje.setHours(0,0,0,0);
+$("stamp").innerHTML=`Atualizado em ${fmtD(hoje)}<br>Dados: plano de testes v4`;
+
+/* KPIs */
+const dias=Math.round((D(GOLIVE)-hoje)/DIA), diasAlt=Math.round((D(GOLIVE_ALT)-hoje)/DIA);
+const totCasos=FRENTES.reduce((a,f)=>a+f.casos,0), totExec=FRENTES.reduce((a,f)=>a+f.exec,0), totHoras=FRENTES.reduce((a,f)=>a+f.horas,0);
+const ok=CRITERIOS.filter(c=>c.s==="ok").length;
+$("kpis").innerHTML=`
+ <div class="card kpi hero"><div class="l">Dias para o go-live</div><div class="big">${dias>0?num(dias):"0"}</div>
+   <div class="d">${fmtD(D(GOLIVE))}</div><span class="tag">data a confirmar · alternativa ${fmtD(D(GOLIVE_ALT))} (${diasAlt} dias)</span></div>
+ <div class="card kpi"><div class="l">Casos executados</div><div class="v">${num(totExec)}<span style="font-size:18px;color:var(--mut)"> / ${num(totCasos)}</span></div>
+   <div class="d">${(totExec/totCasos*100).toFixed(1).replace(".",",")}% do plano</div></div>
+ <div class="card kpi"><div class="l">Horas de QA planejadas</div><div class="v">2.799 h</div><div class="d">2.295 funcional + 504 performance</div></div>
+ <div class="card kpi"><div class="l">QAs Fusão Protheus</div><div class="v">8</div><div class="d">de 58 QAs no ecossistema</div></div>
+ <div class="card kpi"><div class="l">Critérios de GO atendidos</div><div class="v">${ok}<span style="font-size:18px;color:var(--mut)"> / ${CRITERIOS.length}</span></div><div class="d">5 decisões pendentes abaixo</div></div>`;
+
+/* Linha do tempo */
+(function(){
+  const ini=D("2026-12-01"), fim=D("2027-07-05"), T=fim-ini, p=d=>((d-ini)/T*100);
+  let h="", rows=FASES.length;
+  const H=24+rows*34+30;
+  for(let m=new Date(ini);m<fim;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
+    const x=p(m); h+=`<div class="gl" style="left:${x}%"></div><div class="mes" style="left:${x+2.2}%">${m.toLocaleDateString("pt-BR",{month:"short",year:"2-digit"})}</div>`;
+  }
+  FASES.forEach((f,i)=>{ const a=p(D(f.a)), w=p(D(f.b))-a;
+    h+=`<div class="bar" style="left:${a}%;width:${w}%;top:${28+i*34}px;background:${f.c}" title="${f.n}: ${fmtD(D(f.a))} a ${fmtD(D(f.b))}">${f.n}</div>`; });
+  const mk=(d,c,t,dash)=>{ const x=p(d); return `<div class="mk" style="left:${x}%;background:${dash?"transparent":c};${dash?`border-left:2px dashed ${c}`:""}"><span style="color:${c}">${t}</span></div>`; };
+  if(hoje>=ini&&hoje<=fim) h+=mk(hoje,"#f472b6","Hoje");
+  h+=mk(D(GOLIVE),"#38bdf8","Go-live "+fmtD(D(GOLIVE)).slice(0,5));
+  h+=mk(D(GOLIVE_ALT),"#f59e0b","Alternativa "+fmtD(D(GOLIVE_ALT)).slice(0,5),1);
+  $("tl").innerHTML=`<div class="tl" style="height:${H}px">${h}</div>`;
+})();
+
+/* Treemap: divisão binária alternando eixo */
+(function(){
+  const cor=f=>{ if(!f.exec) return "#3b4a66"; const t=f.passou/f.exec*100; return f.crit>0||t<80?"#ef4444":t>=90?"#22c55e":"#f59e0b"; };
+  const itens=[...FRENTES].sort((a,b)=>b.casos-a.casos); let out="";
+  (function parte(l,x,y,w,h){
+    if(l.length===1){ const f=l[0];
+      out+=`<div style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;background:${cor(f)}"><b>${f.n}</b><span>${num(f.casos)} casos · ${num(f.horas)} h<br>${f.exec?Math.round(f.exec/f.casos*100)+"% executado":"não iniciada"}</span></div>`; return; }
+    const tot=l.reduce((a,f)=>a+f.casos,0); let acc=0,i=0;
+    while(i<l.length-1&&acc+l[i].casos<=tot/2) acc+=l[i++].casos; if(i===0){acc=l[0].casos;i=1;}
+    const A=l.slice(0,i), B=l.slice(i), r=acc/tot;
+    if(w>=h){ parte(A,x,y,w*r,h); parte(B,x+w*r,y,w*(1-r),h); } else { parte(A,x,y,w,h*r); parte(B,x,y+h*r,w,h*(1-r)); }
+  })(itens,0,0,100,100);
+  $("tm").innerHTML=out;
+})();
+
+/* Prontidão */
+(function(){
+  const cls={pend:"pend",ok:"okk",risco:"risco",nok:"nok"}, ok=CRITERIOS.filter(c=>c.s==="ok").length;
+  $("pront").innerHTML=`<div style="font-size:14px;color:var(--mut)">${ok} de ${CRITERIOS.length} critérios atendidos</div><div class="prog"><div style="width:${ok/CRITERIOS.length*100}%"></div></div>
+   <div class="crit">`+CRITERIOS.map(c=>`<div class="c"><span class="s ${cls[c.s]}"></span>${c.t}</div>`).join("")+`</div>
+   <div class="leg"><span><i style="background:var(--neu)"></i>Pendente</span><span><i style="background:var(--ok)"></i>Atendido</span><span><i style="background:var(--warn)"></i>Em risco</span><span><i style="background:var(--bad)"></i>Não atendido</span></div>`;
+})();
+</script>
+</body>
+</html>
