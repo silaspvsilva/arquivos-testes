@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard de Testes por Frente - Regressivo Protheus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#e5e7eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--pri:#2563eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+  header{background:#111827;color:#fff;padding:16px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;margin:0}
+  header small{color:#9ca3af;display:block;margin-top:2px}
+  .filters{display:flex;gap:12px;flex-wrap:wrap}
+  .filters label{font-size:12px;color:#9ca3af;display:flex;flex-direction:column;gap:3px}
+  select{padding:6px 10px;border-radius:6px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:14px}
+  main{padding:20px 24px;max-width:1300px;margin:0 auto}
+  .grid{display:grid;gap:16px;margin-bottom:16px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .two{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;min-width:0}
+  .card h2{font-size:13px;margin:0 0 12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+  .kpi .v{font-size:30px;font-weight:700}
+  .kpi .l{font-size:13px;color:var(--mut)}
+  .kpi .d{font-size:13px;margin-top:4px;color:var(--mut)}
+  .banner{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:14px;line-height:1.5}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:#9ca3af}
+  .g{background:var(--ok)}.y{background:var(--warn)}.r{background:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--bd)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--mut);font-size:11px;text-transform:uppercase}
+  tr.sel{background:#eff6ff}
+  tbody tr{cursor:pointer}
+  .stack{display:flex;height:20px;border-radius:5px;overflow:hidden;background:#eee}
+  .row{display:grid;grid-template-columns:110px 1fr 46px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+  .row b{text-align:right}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-top:10px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+  svg text{font-size:11px;fill:#6b7280}
+  .empty{color:var(--mut);font-size:13px;padding:34px 12px;text-align:center;border:1px dashed var(--bd);border-radius:8px;line-height:1.5}
+  .note{font-size:12px;color:var(--mut);margin-top:10px}
+
+  /* ===== Visual manuscrito (ativado por body.mao) ===== */
+  body.mao{--bg:#fbf7ee;--card:#fffdf6;--tx:#2b2b3a;--bd:#2b2b3a;--mut:#5b5b6b;
+    font-family:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:19px;
+    background-image:repeating-linear-gradient(transparent 0 31px,#dfe8f5 31px 32px)}
+  body.mao header{background:#2b2b3a;transform:rotate(-.25deg)}
+  body.mao header h1{font-size:30px}
+  body.mao select{font-family:inherit;font-size:17px}
+  body.mao .card{border:2px solid var(--bd);border-radius:14px 6px 16px 8px/8px 16px 6px 14px;box-shadow:3px 4px 0 rgba(43,43,58,.25);filter:url(#rabisco)}
+  body.mao .card:nth-of-type(odd){transform:rotate(.25deg)}
+  body.mao .card:nth-of-type(even){transform:rotate(-.25deg)}
+  body.mao .card h2{font-size:21px;text-transform:none;letter-spacing:0;color:var(--tx);text-decoration:underline wavy #f59e0b;text-underline-offset:4px}
+  body.mao .kpi .v{font-size:44px}
+  body.mao .kpi .l,body.mao .kpi .d,body.mao .legend,body.mao .note,body.mao .empty{font-size:17px}
+  body.mao table{font-size:18px}
+  body.mao th{font-size:15px;text-transform:none}
+  body.mao .row{font-size:18px}
+  body.mao .stack{border:2px solid var(--bd);border-radius:6px 3px 7px 4px;height:22px;filter:url(#rabisco)}
+  body.mao .banner{background:#fff3b0;border:2px dashed #b45309;transform:rotate(-.3deg);font-size:19px}
+  body.mao svg{filter:url(#rabisco)}
+  body.mao svg text{font-family:inherit;font-size:15px;fill:#2b2b3a}
+  body.mao .dot{border:2px solid var(--bd)}
+  body.mao tr.sel{background:#fff3b0}
+  body.mao .empty{border:2px dashed var(--bd)}
+  .toggle{cursor:pointer}
+</style>
+</head>
+<body class="mao">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rabisco"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter></svg>
+<header>
+  <div>
+    <h1>Acompanhamento de Testes por Frente</h1>
+    <small id="fonte"></small>
+  </div>
+  <div class="filters">
+    <label>Frente <select id="fFrente"></select></label>
+    <label>Visual
+      <select id="fVisual"><option value="mao">Manuscrito</option><option value="">Padrão</option></select>
+    </label>
+    <label>Escopo
+      <select id="fReg"><option value="">Todos os casos</option><option value="1">Somente regressivo</option></select>
+    </label>
+  </div>
+</header>
+
+<main>
+  <div id="banner"></div>
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid two">
+    <div class="card"><h2>Status dos casos por frente</h2><div id="cStatus"></div>
+      <div class="legend">
+        <span><i style="background:#16a34a"></i>Passou</span><span><i style="background:#dc2626"></i>Falhou</span>
+        <span><i style="background:#d97706"></i>Bloqueado</span><span><i style="background:#60a5fa"></i>Em andamento</span><span><i style="background:#d1d5db"></i>Não executado</span>
+      </div>
+    </div>
+    <div class="card"><h2>Resumo por frente</h2><div id="tabela"></div>
+      <div class="note">Semáforo: verde ≥ 90% de sucesso e sem bug crítico aberto; amarelo 80–89%; vermelho abaixo de 80% ou com bug crítico aberto; cinza sem execução. Clique numa linha para filtrar.</div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card"><h2>Evolução da execução (acumulado por semana)</h2><div id="cExec"></div><div class="legend" id="lExec"></div></div>
+    <div class="card"><h2>Taxa de sucesso por semana (acumulada)</h2><div id="cTaxa"></div><div class="legend" id="lTaxa"></div></div>
+  </section>
+
+  <section class="grid two">
+    <div class="card"><h2>Bugs abertos x corrigidos por semana</h2><div id="cBugs"></div><div class="legend" id="lBugs"></div></div>
+    <div class="card"><h2>Bugs por severidade e situação</h2><div id="cSev"></div></div>
+  </section>
+
+  <section class="grid two">
+    <div class="card"><h2>Casos por prioridade e frente</h2><div id="cPrio"></div>
+      <div class="legend"><span><i style="background:#7f1d1d"></i>Crítica</span><span><i style="background:#dc2626"></i>Alta</span><span><i style="background:#facc15"></i>Média</span></div>
+    </div>
+    <div class="card"><h2 id="tEtapa">Casos por etapa</h2><div id="cEtapa"></div></div>
+  </section>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const sum = a => a.reduce((x,y)=>x+y,0);
+const pct = (a,b) => b ? a/b*100 : 0;
+const fmt = n => n.toFixed(1).replace(".",",")+"%";
+const num = n => n.toLocaleString("pt-BR",{maximumFractionDigits:1});
+const frentes = DATA.frentes.map(f=>f.nome);
+const fechado = s => /fech|resolv|corrig|conclu|done/i.test(s||"");
+const critico = s => /cr[ií]tic|blocker|highest/i.test(s||"");
+
+$("fonte").textContent = `Fonte: ${DATA.fonte} · gerado em ${DATA.gerado.split("-").reverse().join("/")}`;
+$("fFrente").innerHTML = '<option value="">Todas as frentes</option>' + frentes.map(n=>`<option>${n}</option>`).join("");
+$("fFrente").onchange = $("fReg").onchange = render;
+$("fVisual").onchange = () => { document.body.className = $("fVisual").value; };
+
+const base = () => DATA.casos.filter(c => !$("fReg").value || c.rg);
+const bugsDe = cs => cs.filter(c=>c.df);
+function stats(cs){
+  const n = s => cs.filter(c=>c.st===s).length;
+  const ex = n("passou")+n("falhou");
+  const bg = bugsDe(cs), ab = bg.filter(b=>!fechado(b.sd));
+  return {total:cs.length, passou:n("passou"), falhou:n("falhou"), bloq:n("bloqueado"), and:n("andamento"), pend:n("pendente"),
+    ex, tocados:cs.length-n("pendente"), taxa: ex?pct(n("passou"),ex):null, prog:pct(cs.length-n("pendente"),cs.length),
+    bugs:bg.length, abertos:ab.length, crit:ab.filter(b=>critico(b.sv)).length, horas:sum(cs.map(c=>c.h))};
+}
+function semaforo(s){ if(s.taxa===null) return ""; if(s.crit>0||s.taxa<80) return "r"; return s.taxa>=90?"g":"y"; }
+
+/* ---------- semanas ---------- */
+function segunda(iso){ const d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d; }
+const lbl = d => String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0");
+function semanas(cs){
+  const dts = cs.filter(c=>c.dt).map(c=>segunda(c.dt).getTime());
+  if(!dts.length) return null;
+  const ini=Math.min(...dts), fim=Math.max(...dts), out=[];
+  for(let t=ini;t<=fim;t+=7*864e5) out.push(t);
+  return out;
+}
+
+/* ---------- gráficos SVG ---------- */
+const W=520,H=240,M={l:44,r:12,t:10,b:26};
+function eixo(min,max,suf){
+  let s="";
+  for(let i=0;i<=4;i++){
+    const v=min+(max-min)*i/4, y=M.t+(H-M.t-M.b)*(1-i/4);
+    s+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y}" y2="${y}" stroke="#e5e7eb"/><text x="${M.l-6}" y="${y+4}" text-anchor="end">${Math.round(v)}${suf||""}</text>`;
+  }
+  return s;
+}
+function vazio(el,leg,msg){ $(el).innerHTML=`<div class="empty">${msg}</div>`; if(leg) $(leg).innerHTML=""; }
+function linhas(el,leg,labels,series,{min=0,max,suf}={}){
+  const n=labels.length;
+  if(max==null) max=Math.ceil(Math.max(...series.flatMap(s=>s.data.filter(v=>v!==null)),1)*1.1/10)*10;
+  const x=i=>M.l+(W-M.l-M.r)*(n===1?0.5:i/(n-1)), y=v=>M.t+(H-M.t-M.b)*(1-(v-min)/(max-min));
+  let s=eixo(min,max,suf);
+  const passo=Math.ceil(n/10);
+  labels.forEach((l,i)=>{ if(i%passo===0) s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${l}</text>`; });
+  series.forEach(se=>{
+    const pts=se.data.map((v,i)=>v===null?null:`${x(i)},${y(v)}`).filter(Boolean).join(" ");
+    s+=`<polyline fill="none" stroke="${se.cor}" stroke-width="2.5" ${se.tr?'stroke-dasharray="6 4"':""} points="${pts}"/>`;
+    if(!se.tr) se.data.forEach((v,i)=>{ if(v!==null) s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${se.cor}"><title>${se.nome} ${labels[i]}: ${num(v)}${suf||""}</title></circle>`; });
+  });
+  $(el).innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
+  $(leg).innerHTML=series.map(se=>`<span><i style="background:${se.cor}"></i>${se.nome}</span>`).join("");
+}
+function barras(el,leg,labels,series){
+  const n=labels.length, max=Math.ceil(Math.max(...series.flatMap(s=>s.data),1)*1.15/5)*5;
+  const gw=(W-M.l-M.r)/n, bw=Math.min(24,gw/(series.length+0.6)), y=v=>M.t+(H-M.t-M.b)*(1-v/max);
+  let s=eixo(0,max); const passo=Math.ceil(n/10);
+  labels.forEach((l,i)=>{
+    const cx=M.l+gw*(i+.5);
+    series.forEach((se,k)=>{ const v=se.data[i], bx=cx+(k-series.length/2)*bw;
+      s+=`<rect x="${bx}" y="${y(v)}" width="${bw-2}" height="${H-M.b-y(v)}" fill="${se.cor}" rx="2"><title>${se.nome} ${l}: ${v}</title></rect>`; });
+    if(i%passo===0) s+=`<text x="${cx}" y="${H-8}" text-anchor="middle">${l}</text>`;
+  });
+  $(el).innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg>`;
+  $(leg).innerHTML=series.map(se=>`<span><i style="background:${se.cor}"></i>${se.nome}</span>`).join("");
+}
+function pilha(partes,total,tit){
+  return `<div class="stack" title="${tit}">`+partes.map(([v,c])=>v?`<div style="width:${v/total*100}%;background:${c}"></div>`:"").join("")+`</div>`;
+}
+
+function render(){
+  const f=$("fFrente").value, todos=base(), cs=f?todos.filter(c=>c.f===f):todos, S=stats(cs);
+
+  // aviso
+  const semDatas = !cs.some(c=>c.dt);
+  $("banner").innerHTML = S.tocados===0
+    ? `<div class="banner"><b>Nenhum caso executado ainda.</b> Na planilha, todos os ${num(DATA.casos.length)} casos estão como "Não executado", sem data de execução e sem defeito registrado. Os indicadores de sucesso, bugs e evolução aparecem assim que a coluna <b>Status</b> for atualizada e a planilha for processada de novo (veja o README).</div>` : "";
+
+  // KPIs
+  const k=[
+    ["Casos planejados",num(S.total),`${num(S.horas)} h estimadas`],
+    ["Execução",fmt(S.prog),`${num(S.tocados)} de ${num(S.total)} casos`],
+    ["Taxa de sucesso",S.taxa===null?"—":fmt(S.taxa),S.taxa===null?"sem execução":`${num(S.passou)} passaram · ${num(S.falhou)} falharam`],
+    ["Bloqueados",num(S.bloq),"dependência ou ambiente"],
+    ["Bugs abertos",num(S.abertos),`${num(S.bugs)} registrados`],
+    ["Bugs críticos abertos",num(S.crit),S.crit?"requer atenção":"nenhum"]
+  ];
+  $("kpis").innerHTML=k.map(([l,v,d])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+
+  // status por frente
+  const col={passou:"#16a34a",falhou:"#dc2626",bloq:"#d97706",and:"#60a5fa",pend:"#d1d5db"};
+  $("cStatus").innerHTML=frentes.map(n=>{
+    const s=stats(todos.filter(c=>c.f===n));
+    return `<div class="row"><span>${n}</span>${pilha([[s.passou,col.passou],[s.falhou,col.falhou],[s.bloq,col.bloq],[s.and,col.and],[s.pend,col.pend]],s.total,
+      `Passou ${s.passou} · Falhou ${s.falhou} · Bloqueado ${s.bloq} · Em andamento ${s.and} · Não executado ${s.pend}`)}<b>${s.total}</b></div>`;
+  }).join("");
+
+  // tabela
+  $("tabela").innerHTML=`<table><thead><tr><th>Frente</th><th>Casos</th><th>Exec.</th><th>Sucesso</th><th>Bugs ab.</th><th>Crít.</th><th>Horas</th></tr></thead><tbody>`+
+    frentes.map(n=>{const s=stats(todos.filter(c=>c.f===n));
+      return `<tr class="${n===f?"sel":""}" data-n="${n}"><td><span class="dot ${semaforo(s)}"></span>${n}</td><td>${s.total}</td><td>${fmt(s.prog)}</td><td>${s.taxa===null?"—":fmt(s.taxa)}</td><td>${s.abertos}</td><td>${s.crit}</td><td>${num(s.horas)}</td></tr>`;}).join("")+`</tbody></table>`;
+  document.querySelectorAll("#tabela tbody tr").forEach(tr=>tr.onclick=()=>{ $("fFrente").value=$("fFrente").value===tr.dataset.n?"":tr.dataset.n; render(); });
+
+  // evolução semanal
+  const sem=semanas(cs), msgDt='Sem datas de execução.<br>Preencha a coluna <b>Data execução</b> na planilha para ver a evolução semanal.';
+  if(!sem){ vazio("cExec","lExec",msgDt); vazio("cTaxa","lTaxa",msgDt); vazio("cBugs","lBugs",'Sem datas de execução.<br>Preencha as colunas <b>Data execução</b> e <b>Evidência / Defeito</b>.'); }
+  else{
+    const labels=sem.map(t=>lbl(new Date(t))), ate=t=>cs.filter(c=>c.dt&&segunda(c.dt).getTime()<=t&&(c.st==="passou"||c.st==="falhou"));
+    linhas("cExec","lExec",labels,[
+      {nome:"Planejado",cor:"#9ca3af",tr:1,data:sem.map(()=>S.total)},
+      {nome:"Executado",cor:"#2563eb",data:sem.map(t=>ate(t).length)},
+      {nome:"Aprovado",cor:"#16a34a",data:sem.map(t=>ate(t).filter(c=>c.st==="passou").length)}]);
+    linhas("cTaxa","lTaxa",labels,[
+      {nome:"Meta 90%",cor:"#9ca3af",tr:1,data:sem.map(()=>90)},
+      ...(f?[f]:frentes).map((n,i)=>({nome:n,cor:`hsl(${i*33},65%,45%)`,
+        data:sem.map(t=>{const a=ate(t).filter(c=>c.f===n); return a.length?pct(a.filter(c=>c.st==="passou").length,a.length):null;})}))
+    ],{min:0,max:100,suf:"%"});
+    const bg=bugsDe(cs).filter(c=>c.dt);
+    barras("cBugs","lBugs",labels,[
+      {nome:"Abertos",cor:"#dc2626",data:sem.map(t=>bg.filter(c=>segunda(c.dt).getTime()===t&&!fechado(c.sd)).length)},
+      {nome:"Corrigidos",cor:"#16a34a",data:sem.map(t=>bg.filter(c=>segunda(c.dt).getTime()===t&&fechado(c.sd)).length)}]);
+  }
+
+  // severidade
+  const bugs=bugsDe(cs);
+  if(!bugs.length) vazio("cSev",null,"Nenhum bug registrado.<br>Informe a chave do defeito (Jira) na coluna <b>Evidência / Defeito</b> e a severidade na coluna <b>Severidade</b>.");
+  else{
+    const sevs=[...new Set(bugs.map(b=>b.sv||"Não informada"))], mx=Math.max(...sevs.map(s=>bugs.filter(b=>(b.sv||"Não informada")===s).length));
+    $("cSev").innerHTML=sevs.map(s=>{const l=bugs.filter(b=>(b.sv||"Não informada")===s), a=l.filter(b=>!fechado(b.sd)).length;
+      return `<div class="row"><span>${s}</span>${pilha([[a,"#dc2626"],[l.length-a,"#16a34a"]],mx,`${a} abertos · ${l.length-a} corrigidos`)}<b>${l.length}</b></div>`;}).join("")+
+      `<div class="legend"><span><i style="background:#dc2626"></i>Aberto</span><span><i style="background:#16a34a"></i>Corrigido</span></div>`;
+  }
+
+  // prioridade por frente
+  const pc={"Crítica":"#7f1d1d","Alta":"#dc2626","Média":"#facc15"}, mxF=Math.max(...frentes.map(n=>todos.filter(c=>c.f===n).length));
+  $("cPrio").innerHTML=frentes.map(n=>{const l=todos.filter(c=>c.f===n);
+    return `<div class="row"><span>${n}</span>${pilha(Object.keys(pc).map(p=>[l.filter(c=>c.pr===p).length,pc[p]]),mxF,Object.keys(pc).map(p=>p+" "+l.filter(c=>c.pr===p).length).join(" · "))}<b>${l.length}</b></div>`;}).join("");
+
+  // etapas
+  $("tEtapa").textContent="Casos por etapa · "+(f||"todas as frentes");
+  const et={}; cs.forEach(c=>{et[c.et]=(et[c.et]||0)+1;});
+  const ord=Object.entries(et).sort((a,b)=>b[1]-a[1]).slice(0,10), mxE=ord.length?ord[0][1]:1;
+  $("cEtapa").innerHTML=ord.map(([e,v])=>{ const l=cs.filter(c=>c.et===e), ok=l.filter(c=>c.st==="passou").length;
+    return `<div class="row"><span title="${e}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e}</span>${pilha([[ok,"#16a34a"],[v-ok,"#93c5fd"]],mxE,`${ok} aprovados de ${v}`)}<b>${v}</b></div>`;}).join("");
+}
+render();
+</script>
+</body>
+</html>
