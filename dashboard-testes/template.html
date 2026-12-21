@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard de Testes por Frente - Regressivo Protheus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#f4f6f9;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#e5e7eb;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--pri:#2563eb}
   *{box-sizing:border-box}
@@ -40,9 +42,35 @@
   svg text{font-size:11px;fill:#6b7280}
   .empty{color:var(--mut);font-size:13px;padding:34px 12px;text-align:center;border:1px dashed var(--bd);border-radius:8px;line-height:1.5}
   .note{font-size:12px;color:var(--mut);margin-top:10px}
+
+  /* ===== Visual manuscrito (ativado por body.mao) ===== */
+  body.mao{--bg:#fbf7ee;--card:#fffdf6;--tx:#2b2b3a;--bd:#2b2b3a;--mut:#5b5b6b;
+    font-family:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:19px;
+    background-image:repeating-linear-gradient(transparent 0 31px,#dfe8f5 31px 32px)}
+  body.mao header{background:#2b2b3a;transform:rotate(-.25deg)}
+  body.mao header h1{font-size:30px}
+  body.mao select{font-family:inherit;font-size:17px}
+  body.mao .card{border:2px solid var(--bd);border-radius:14px 6px 16px 8px/8px 16px 6px 14px;box-shadow:3px 4px 0 rgba(43,43,58,.25);filter:url(#rabisco)}
+  body.mao .card:nth-of-type(odd){transform:rotate(.25deg)}
+  body.mao .card:nth-of-type(even){transform:rotate(-.25deg)}
+  body.mao .card h2{font-size:21px;text-transform:none;letter-spacing:0;color:var(--tx);text-decoration:underline wavy #f59e0b;text-underline-offset:4px}
+  body.mao .kpi .v{font-size:44px}
+  body.mao .kpi .l,body.mao .kpi .d,body.mao .legend,body.mao .note,body.mao .empty{font-size:17px}
+  body.mao table{font-size:18px}
+  body.mao th{font-size:15px;text-transform:none}
+  body.mao .row{font-size:18px}
+  body.mao .stack{border:2px solid var(--bd);border-radius:6px 3px 7px 4px;height:22px;filter:url(#rabisco)}
+  body.mao .banner{background:#fff3b0;border:2px dashed #b45309;transform:rotate(-.3deg);font-size:19px}
+  body.mao svg{filter:url(#rabisco)}
+  body.mao svg text{font-family:inherit;font-size:15px;fill:#2b2b3a}
+  body.mao .dot{border:2px solid var(--bd)}
+  body.mao tr.sel{background:#fff3b0}
+  body.mao .empty{border:2px dashed var(--bd)}
+  .toggle{cursor:pointer}
 </style>
 </head>
-<body>
+<body class="mao">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rabisco"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter></svg>
 <header>
   <div>
     <h1>Acompanhamento de Testes por Frente</h1>
@@ -50,6 +78,9 @@
   </div>
   <div class="filters">
     <label>Frente <select id="fFrente"></select></label>
+    <label>Visual
+      <select id="fVisual"><option value="mao">Manuscrito</option><option value="">Padrão</option></select>
+    </label>
     <label>Escopo
       <select id="fReg"><option value="">Todos os casos</option><option value="1">Somente regressivo</option></select>
     </label>
@@ -104,6 +135,7 @@ const critico = s => /cr[ií]tic|blocker|highest/i.test(s||"");
 $("fonte").textContent = `Fonte: ${DATA.fonte} · gerado em ${DATA.gerado.split("-").reverse().join("/")}`;
 $("fFrente").innerHTML = '<option value="">Todas as frentes</option>' + frentes.map(n=>`<option>${n}</option>`).join("");
 $("fFrente").onchange = $("fReg").onchange = render;
+$("fVisual").onchange = () => { document.body.className = $("fVisual").value; };
 
 const base = () => DATA.casos.filter(c => !$("fReg").value || c.rg);
 const bugsDe = cs => cs.filter(c=>c.df);
