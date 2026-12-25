@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluxograma de homologação Protheus (Fusão Petz + Cobasi)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#fbf7ee;font-family:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#2b2b3a}
+  header{background:#2b2b3a;color:#fff;padding:12px 24px}
+  h1{margin:0;font-size:30px} small{font-size:18px;color:#c9ccd6}
+  #c{overflow:auto;padding:10px;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>Fluxograma de homologação do Protheus</h1><small>Do plano mestre ao hypercare, com os gates G0 a G6 e as decisões de defeito, aceite e Go/No-Go. Tracejado = a validar.</small></header>
+<div id="c"></div>
+<script>
+/* Fontes: Pacote_Entregaveis_Homologacao_Protheus_Preenchido_v2.docx (gates, Go/No-Go, severidade),
+   Casos_de_Teste_Regressivo_Protheus_por_Frente_v4.xlsx (11 frentes, 1.081 casos), dados-mestres/gerar.py (6 etapas),
+   Ecossistema_Testes_QA_Petz_Cobasi_v2.pptx (datas) */
+function montar(){
+  const W=1200,H=1430,CX=560,NW=340,NH=80;
+  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  let f="",t="";
+  const txt=(x,y,lines,o={})=>{ const n=lines.length, y0=y-(n-1)*11;
+    lines.forEach((l,i)=>{ t+=`<text x="${x}" y="${y0+i*22+5}" text-anchor="middle" ${i===0&&o.b?'font-weight="700" font-size="19"':""} ${o.c?`fill="${o.c}"`:""}>${esc(l)}</text>`; }); };
+  const box=(cx,cy,w,h,fill,lines,o={})=>{ f+=`<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="${o.r||10}" fill="${fill}" stroke="#2b2b3a" stroke-width="2.5" ${o.d?'stroke-dasharray="7 5"':""}/>`; txt(cx,cy,lines,{b:1}); };
+  const dia=(cx,cy,w,h,fill,lines)=>{ f+=`<polygon points="${cx},${cy-h/2} ${cx+w/2},${cy} ${cx},${cy+h/2} ${cx-w/2},${cy}" fill="${fill}" stroke="#2b2b3a" stroke-width="2.5"/>`; txt(cx,cy,lines,{b:1}); };
+  const seta=(d,o={})=>{ f+=`<path d="${d}" fill="none" stroke="${o.c||"#2b2b3a"}" stroke-width="2.5" ${o.d?'stroke-dasharray="6 5"':""} ${o.n?"":'marker-end="url(#a)"'}/>`; };
+  const rot=(x,y,s)=>{ t+=`<text x="${x}" y="${y}" text-anchor="middle" font-weight="700" fill="#b45309">${s}</text>`; };
+
+  // fluxo principal
+  const Y={n1:60,n2:180,n3:300,d4:430,n5:560,d6:690,n7:830,n8:950,d9:1080,n10:1230,n11:1350};
+  box(CX,Y.n1,NW,NH,"#fde68a",["G0 · Estruturação","Plano Mestre + capacidade"],{r:40});
+  box(CX,Y.n2,NW,NH,"#bfdbfe",["G1 · Preparação por módulo","RACI, rastreabilidade,","roteiro e massa aprovados"]);
+  box(CX,Y.n3,NW,NH,"#bfdbfe",["G2 · Execução por frente","11 frentes, 1.081 casos","dashboard e controles em dia"]);
+  dia(CX,Y.d4,220,100,"#fff",["Defeito","encontrado?"]);
+  box(CX,Y.n5,NW,NH,"#bbf7d0",["G3/G4 · Fechamento do módulo","relatório, aceite da área","e aprovação do QA"]);
+  dia(CX,Y.d6,240,100,"#fff",["Todas as frentes","aceitas?"]);
+  box(CX,Y.n7,NW,NH,"#bfdbfe",["Ensaios finais","capacity, Big Bang, cutover,","rollback e smoke test"]);
+  box(CX,Y.n8,NW,NH,"#bbf7d0",["G5 · Decisão executiva","Readiness + Ata Go/No-Go"]);
+  dia(CX,Y.d9,240,100,"#fff",["Critérios de","GO atendidos?"]);
+  box(CX,Y.n10,NW,NH,"#fecaca",["Go-live Protheus","06/05/2027 (deck) ou 30/06","(plano mestre): validar"],{d:1});
+  box(CX,Y.n11,NW,NH,"#fde68a",["G6 · Estabilização","Hypercare e relatório final"],{r:40});
+  [["n1","n2"],["n2","n3"],["n3","d4"],["d4","n5"],["n5","d6"],["d6","n7"],["n7","n8"],["n8","d9"],["d9","n10"],["n10","n11"]].forEach(([a,b])=>{
+    const ya=Y[a]+(a[0]==="d"?50:NH/2), yb=Y[b]-(b[0]==="d"?50:NH/2); seta(`M${CX},${ya} L${CX},${yb}`); });
+  rot(CX+28,Y.d4+75,"Não"); rot(CX+28,Y.d6+75,"Sim"); rot(CX+28,Y.d9+75,"Sim");
+
+  // dados mestres (esquerda)
+  box(150,250,300,190,"#e9d5ff",["Dados mestres (HMS + Protheus)","1 Levantamento e mapeamento","2 Qualidade dos dados","3 Carga intermediária","4 Carga Protheus Fusão HML","5 Desempenho · 6 Aceite"]);
+  seta(`M${CX-NW/2},${Y.n2} L300,${Y.n2}`,{d:1}); 
+  seta(`M300,320 L${CX-NW/2},320`,{d:1});
+
+  // defeito: triagem (direita)
+  box(1000,Y.d4,300,NH,"#fecaca",["Triagem P0 a P3","correção, reteste","e regressão"]);
+  seta(`M${CX+110},${Y.d4} L850,${Y.d4}`); rot(760,Y.d4-10,"Sim");
+  seta(`M1000,${Y.d4-NH/2} L1000,300 L${CX+NW/2},300`);
+
+  // frentes não aceitas: volta para execução
+  seta(`M${CX-120},${Y.d6} L340,${Y.d6} L340,320 L${CX-NW/2},320`); rot(400,Y.d6-10,"Não");
+
+  // critérios Go/No-Go
+  box(1000,Y.d9,300,190,"#fff",["Critérios de GO","P0 zero; P1 zero ou workaround","dados e saldos conciliados","integrações críticas operando","capacity aprovado ou mitigado","cutover ensaiado, rollback validado","aceite formal das áreas"],{d:1,r:6});
+  seta(`M${CX+120},${Y.d9} L850,${Y.d9}`,{d:1,n:1});
+
+  // NO-GO
+  box(150,Y.d9,300,90,"#fecaca",["NO-GO","mitigar, corrigir","e reavaliar"]);
+  seta(`M${CX-120},${Y.d9} L300,${Y.d9}`); rot(375,Y.d9-10,"Não");
+  seta(`M150,${Y.d9-45} L150,${Y.n7} L${CX-NW/2},${Y.n7}`);
+
+  const css=`<style>text{font-family:Caveat,"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:17px;fill:#2b2b3a}</style>`;
+  const defs=`<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b3a"/></marker>
+    <filter id="rb"><feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter></defs>`;
+  return {W,H,svg:css+defs+`<g filter="url(#rb)">${f}</g>`+t};
+}
+const m=montar();
+document.getElementById("c").innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${m.W}" height="${m.H}" viewBox="0 0 ${m.W} ${m.H}">${m.svg}</svg>`;
+</script>
+</body>
+</html>

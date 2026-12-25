@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa da Fusão Petz + Cobasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;font-family:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive;background:#fbf7ee;color:#2b2b3a;
+    background-image:repeating-linear-gradient(transparent 0 31px,#dfe8f5 31px 32px)}
+  header{background:#2b2b3a;color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:30px} small{display:block;color:#c9ccd6;font-size:18px}
+  button{font:inherit;font-size:18px;padding:4px 14px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;margin-left:6px}
+  #wrap{overflow:auto;padding:16px 24px 40px}
+  svg text{font-family:inherit;font-size:17px;fill:#2b2b3a}
+  .n{cursor:pointer}
+  .n rect{stroke:#2b2b3a;stroke-width:2}
+  .n.leaf{cursor:default}
+  .warn rect{stroke-dasharray:5 3}
+  .l{fill:none;stroke:#2b2b3a;stroke-width:2;opacity:.65}
+  .leg{padding:0 24px 24px;font-size:18px;display:flex;gap:18px;flex-wrap:wrap}
+  .leg i{display:inline-block;width:14px;height:14px;border:2px solid #2b2b3a;border-radius:4px;margin-right:6px;vertical-align:-2px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Mapa da Fusão Petz + Cobasi</h1><small>Projeto Protheus, equipes, planos de teste, dados e riscos. Clique num ramo para recolher ou abrir.</small></div>
+  <div><button id="abrir">Abrir tudo</button><button id="fechar">Recolher</button></div>
+</header>
+<div id="wrap"><svg id="svg"></svg></div>
+<div class="leg">
+  <span><i style="background:#fde68a"></i>Projeto e datas</span><span><i style="background:#bfdbfe"></i>Plano de testes</span>
+  <span><i style="background:#bbf7d0"></i>Equipe</span><span><i style="background:#e9d5ff"></i>Dados</span>
+  <span><i style="background:#fecaca"></i>Pontos a validar (tracejado)</span>
+</div>
+
+<script>
+/* Fontes: Ecossistema_Testes_QA_Petz_Cobasi_v2.pptx, Pacote_Entregaveis_Homologacao_Protheus_Preenchido_v2.docx,
+   Casos_de_Teste_Regressivo_Protheus_por_Frente_v4.xlsx, dados-mestres/gerar.py, QAs_por_Frente 1.xlsx */
+const A="#fde68a",B="#bfdbfe",C="#bbf7d0",D="#e9d5ff",E="#fecaca";
+const TREE={t:"Fusão Petz + Cobasi",c:"#fff",k:[
+ {t:"Projeto: migração Protheus / ERP Backoffice",c:A,k:[
+   {t:"Desenvolvimento em 2026"},
+   {t:"Homologação corporativa: 1º semestre de 2027"},
+   {t:"Protheus funcional: 05/01 a 20/04/2027"},
+   {t:"Performance: 05/01 a 06/05/2027"},
+   {t:"Go-live Protheus: 06/05/2027 (deck v2)"},
+   {t:"Janela Digital: 15/02 a 07/04/2027"},
+   {t:"Roadmap QA: 07/12/2026 a 30/06/2027"}]},
+ {t:"Governança de qualidade",c:A,k:[
+   {t:"Gates G0 a G6 (plano mestre até hypercare)"},
+   {t:"Severidade P0 a P3"},
+   {t:"Go/No-Go: P0 zero, dados conciliados, rollback validado"},
+   {t:"Comitê semanal de qualidade"},
+   {t:"Pacote de entregáveis: 01 Plano Mestre ... Relatório de Hypercare"}]},
+ {t:"Plano de testes Protheus (v4)",c:B,k:[
+   {t:"1.081 casos em 11 frentes",k:[
+     {t:"Fiscal 192 · Financeiro 206 · Zanthus 159"},
+     {t:"CD 117 · Contábil 115 · Supply 90"},
+     {t:"Digital 66 · Dados/Saldos 46 · Comercial 40"},
+     {t:"RM TOTVS 34 · Big Bang 16"}]},
+   {t:"Horas: 2.295 h funcional (1.912 + 383 reserva)"},
+   {t:"Performance: 504 h (Sandro)"},
+   {t:"Total Protheus: 2.799 h"},
+   {t:"Execução: 0 de 1.081 casos executados",c:E,warn:1},
+   {t:"Dashboard por frente (PR #4)"}]},
+ {t:"Equipe Qualidade Fusão Protheus (8 QAs)",c:C,k:[
+   {t:"João Victor Moura · Kelly Maciel · Alessandro Honda"},
+   {t:"Danielle Milasauskas · Adriano Astoni · João Vitor Chaves"},
+   {t:"Yud Rodrigues · José Marcio Souza"},
+   {t:"Atuação: E2E Protheus, dados, fiscal, hypercare"},
+   {t:"112 cenários automatizados"},
+   {t:"Coordenação QA: Silas Pedro Vieira da Silva"}]},
+ {t:"Dados mestres: Protheus + HMS para Protheus Fusão (HML)",c:D,k:[
+   {t:"Roteiro com 30 testes em 6 etapas"},
+   {t:"1 Levantamento e mapeamento (8)"},
+   {t:"2 Qualidade dos dados de origem (4)"},
+   {t:"3 Carga intermediária e banco de controle (5)"},
+   {t:"4 Carga no Protheus Fusão HML (7)"},
+   {t:"5 Desempenho (2) · 6 Ciclo das cargas e aceite (4)"}]},
+ {t:"Ecossistema de testes Petz + Cobasi",c:B,k:[
+   {t:"58 QAs: 8 Chapter, 8 Fusão, 34 squads, 8 sem vínculo"},
+   {t:"3.478 cenários automatizados"},
+   {t:"5.678 testes manuais"},
+   {t:"7 camadas: governança, squad, integração, E2E, não funcional..."},
+   {t:"82 integrações Kong em 5 fases"},
+   {t:"Fusão Protheus + squads fazem o E2E"}]},
+ {t:"Pontos a validar",c:E,warn:1,k:[
+   {t:"Entrada em produção: 06/05/2027 (deck) x 30/06 (plano mestre)",warn:1},
+   {t:"Planilha não separa quem atua em Supply e Fusão Protheus",warn:1},
+   {t:"Pedidos Fusão: 1 QA sem vínculo",warn:1},
+   {t:"Datas do roadmap pendentes de validação com a PMO",warn:1},
+   {t:"Sem QA nomeado: RH, Dados/Kyubit, Infra, Telefonia",warn:1}]},
+ {t:"Arquivos no repositório",c:"#e5e7eb",k:[
+   {t:"Casos_de_Teste_Regressivo_Protheus_por_Frente_v4.xlsx"},
+   {t:"Ecossistema_Testes_QA_Petz_Cobasi_v2.pptx"},
+   {t:"Pacote_Entregaveis_Homologacao_Protheus_Preenchido_v2.docx"},
+   {t:"Apresentacao_Plano_de_Testes_v4 / v5.pptx"},
+   {t:"dados-mestres/Roteiro_Testes_Dados_Mestres.xlsx"},
+   {t:"QAs_por_Frente 1.xlsx · dashboard_cobertura_automacao 1.html"}]}
+]};
+
+const RH=34, PADX=34, svg=document.getElementById("svg");
+let uid=0;
+(function ini(n,d){ n.id=uid++; n.d=d; n.open=d<1; (n.k||[]).forEach(k=>ini(k,d+1)); })(TREE,0);
+const larg=n=>Math.max(60,n.t.length*8.2+22);
+
+function layout(){
+  const maxW=[]; let y=0; const nodes=[], links=[];
+  (function medir(n){ maxW[n.d]=Math.max(maxW[n.d]||0,larg(n)); if(n.open&&n.k) n.k.forEach(medir); })(TREE);
+  const xs=[0]; for(let i=1;i<maxW.length;i++) xs[i]=xs[i-1]+maxW[i-1]+PADX;
+  (function pos(n){
+    const vis=n.open&&n.k;
+    if(vis){ n.k.forEach(pos); n.y=(n.k[0].y+n.k[n.k.length-1].y)/2; }
+    else { n.y=y; y+=RH; }
+    n.x=xs[n.d]; nodes.push(n);
+    if(vis) n.k.forEach(k=>links.push([n,k]));
+  })(TREE);
+  return {nodes,links,w:xs[xs.length-1]+maxW[maxW.length-1]+20,h:y+10};
+}
+function draw(){
+  const {nodes,links,w,h}=layout();
+  let s=`<filter id="rb"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter><g filter="url(#rb)">`;
+  links.forEach(([a,b])=>{ const x1=a.x+larg(a), y1=a.y+RH/2, x2=b.x, y2=b.y+RH/2, m=(x1+x2)/2;
+    s+=`<path class="l" d="M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}"/>`; });
+  nodes.forEach(n=>{
+    const mais=n.k?(n.open?"−":"+"):"", cor=n.c||(n.pc||"#fff");
+    s+=`<g class="n ${n.k?"":"leaf"} ${n.warn?"warn":""}" data-i="${n.id}"><rect x="${n.x}" y="${n.y+2}" width="${larg(n)}" height="${RH-6}" rx="8" fill="${cor}"/>
+    <text x="${n.x+10}" y="${n.y+RH/2+5}">${n.t.replace(/&/g,"&amp;")}${n.k&&!n.open?"  "+n.k.length+" ▸":""}</text></g>`;
+  });
+  svg.setAttribute("width",w); svg.setAttribute("height",h); svg.innerHTML=s+"</g>";
+  svg.querySelectorAll(".n:not(.leaf)").forEach(g=>g.onclick=()=>{ find(TREE,+g.dataset.i).open^=1; draw(); });
+}
+function find(n,i){ if(n.id===i) return n; for(const k of n.k||[]){ const r=find(k,i); if(r) return r; } }
+(function herdar(n,c){ n.c=n.c||c; (n.k||[]).forEach(k=>herdar(k,n.c)); })(TREE,"#fff");
+const todos=(n,v)=>{ n.open=v; (n.k||[]).forEach(k=>todos(k,v)); };
+document.getElementById("abrir").onclick=()=>{ todos(TREE,true); draw(); };
+document.getElementById("fechar").onclick=()=>{ todos(TREE,false); TREE.open=true; draw(); };
+draw();
+</script>
+</body>
+</html>
